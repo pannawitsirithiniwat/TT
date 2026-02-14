@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>TT</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Prompt", sans-serif;
+      background: radial-gradient(circle at top, #ff9a9e, #fecfef, #fbc2eb);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #fff;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .btn {
+      padding: 12px 26px;
+      border-radius: 999px;
+      border: none;
+      background: #ff4b6e;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(255, 75, 110, 0.5);
+      transition: 0.15s ease;
+      z-index: 50;
+      position: relative;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(255, 75, 110, 0.7);
+      background: #ff335c;
+    }
+
+    .warning {
+      position: fixed;
+      top: 20px;
+      font-size: 1.2rem;
+      background: rgba(0,0,0,0.35);
+      padding: 10px 20px;
+      border-radius: 12px;
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      transition: 0.4s ease;
+      z-index: 100;
+    }
+
+    .sushi {
+      position: absolute;
+      font-size: 32px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      z-index: 80;
+    }
+
+    .sushi:hover {
+      transform: scale(1.2);
+    }
+
+    /* หน้าถามรัก */
+    .love-check {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      background: white;
+      color: #333;
+      padding: 30px;
+      border-radius: 16px;
+      text-align: center;
+      width: 350px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.5s ease;
+      z-index: 200;
+    }
+
+    .love-btn {
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1rem;
+      cursor: pointer;
+      margin: 10px;
+      transition: 0.2s ease;
+    }
+
+    .green {
+      background: #4CAF50;
+      color: white;
+    }
+
+    .red {
+      background: #ff4b6e;
+      color: white;
+    }
+
+    .pink {
+      background: #ff7eb3;
+      color: white;
+    }
+
+    /* ซองจดหมาย */
+    .envelope-container {
+      position: fixed;
+      bottom: -350px;
+      opacity: 0;
+      transition: all 1s ease;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .envelope {
+      width: 320px;
+      height: 220px;
+      background: #ff4b6e;
+      border-radius: 12px;
+      position: relative;
+      overflow: visible;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      pointer-events: auto;
+    }
+
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 60%;
+      background: #ff335c;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top;
+      transition: transform 0.8s ease;
+      z-index: 3;
+    }
+
+    .letter {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      width: 380px;
+      max-width: 90%;
+      background: white;
+      color: #333;
+      padding: 26px;
+      border-radius: 12px;
+      font-size: 1rem;
+      line-height: 1.6;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      white-space: pre-line;
+      opacity: 0;
+      transition: opacity 1s ease 0.5s, transform 0.6s ease;
+      z-index: 300;
+      pointer-events: none;
+    }
+
+    .hearts {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .heart {
+      position: absolute;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 18px;
+      animation: floatUp 6s linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(0.8); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hearts" id="hearts"></div>
+
+  <div class="warning" id="warning">เหนื่อยหิวใช่ไหม แวะกินซูชิก่อนค่อยกดนะงับบ 🍣</div>
+
+  <button class="btn" onclick="handleClick()">กดตรงนี้งับ 💌</button>
+
+  <!-- หน้าถามรัก -->
+  <div class="love-check" id="loveCheck">
+    <h3>ก่อนอ่านจดหมายอ้วนยังรักกันยุม้ายTT</h3>
+    <button class="love-btn green" id="yesBtn">ร้ากกก</button>
+    <button class="love-btn red" id="noBtn">ไม่อ่ะ</button>
+  </div>
+
+  <!-- ซอง -->
+  <div class="envelope-container" id="envelopeBox">
+    <div class="envelope" onclick="openEnvelope()">
+      <div class="flap" id="flap"></div>
+    </div>
+  </div>
+
+  <!-- จดหมาย -->
+  <div class="letter" id="letter">
+จดหมายขอโทษถึงคุณแฟนที่น่ารักที่สุดTT
+
+วันนี้ผมพูดไม่ดีและหวงเกินไปจริงๆ  
+ผมรู้ว่ามันทำให้พี่ไม่สบายใจ คำพูดแย่ๆ ผมอยากขอโทษจากใจ  
+บางทีผมก็เผลอทำตัวแย่ๆ เพราะผมกลัวเสียพี่ไป  
+แต่ผมรู้แล้วว่าความรักมันต้องอ่อนโยน ไม่ใช่ทำให้พี่อึดอัด  
+
+ผมอยากมีกันแบบนี้ไปนานๆ  
+อยากเป็นคนที่ทำให้พี่สบายใจ ไม่ใช่ทำให้พี่เหนื่อย  
+ผมสัญญาว่าจะพยายามปรับตัว และจะไม่ทำแบบวันนี้อีก  
+
+ขอบคุณที่ยังอยู่กับผมนะ แล้วก็ 
+ขอโทษที่ทำให้วันพิเศษวันนี้เป็นวันที่ไม่ดี
+ต่อไปนี้ผมสัญญาเลยว่าจะทำหน้าที่ลูกผู้ชายให้ดีกว่านี้
+จะพยายามให้พี่เสียใจน้อยที่สุดเท่าที่ทำได้ ตอนนี้ผมได้บทเรียนแล้วว่าการเกือบสูญเสียคนที่รักไปมันเป็นยังไง 
+ผมจะจำและนำไปปรับปรุงนะครับ ผมพยายามทำสิ่งนี้มาเพื่อแทนคำขอโทษจริงๆ ถึงอาจจะไม่ช่วยอย่างน้อย
+ก็อยากให้พี่เห็นความตั้งใจของผมซักนิดก็ยังดี
+
+ผมรักพี่มากจริงๆ ❤️
+  </div>
+
+  <script>
+    let sushiCount = 0;
+    let sushiNeeded = 10;
+    let sushiSpawned = false;
+
+    function handleClick() {
+      if (!sushiSpawned) {
+        showWarning();
+        spawnSushi();
+        sushiSpawned = true;
+        return;
+      }
+
+      if (sushiCount < sushiNeeded) {
+        showWarning();
+        return;
+      }
+
+      showLoveCheck();
+    }
+
+    function showWarning() {
+      const w = document.getElementById("warning");
+      w.style.opacity = "1";
+      setTimeout(() => w.style.opacity = "0", 2000);
+    }
+
+    function spawnSushi() {
+      for (let i = 0; i < sushiNeeded; i++) {
+        const sushi = document.createElement("div");
+        sushi.classList.add("sushi");
+        sushi.textContent = "🍣";
+
+        sushi.style.left = Math.random() * 90 + "vw";
+        sushi.style.top = Math.random() * 80 + "vh";
+
+        sushi.onclick = () => {
+          sushi.remove();
+          sushiCount++;
+        };
+
+        document.body.appendChild(sushi);
+      }
+    }
+
+    function showLoveCheck() {
+      const box = document.getElementById("loveCheck");
+      box.style.opacity = "1";
+      box.style.pointerEvents = "auto";
+      box.style.transform = "translate(-50%, -50%) scale(1)";
+    }
+
+    // ปุ่มเขียว
+    document.getElementById("yesBtn").onclick = () => {
+      document.getElementById("yesBtn").style.display = "none";
+    };
+
+    // ปุ่มแดง
+    document.getElementById("noBtn").onclick = function () {
+      this.classList.remove("red");
+      this.classList.add("pink");
+      this.textContent = "รักม้ากกกกกกกกกกกก";
+      this.onclick = goToEnvelope;
+    };
+
+    function goToEnvelope() {
+      document.getElementById("loveCheck").style.opacity = "0";
+      setTimeout(showEnvelope, 500);
+    }
+
+    function showEnvelope() {
+      const box = document.getElementById("envelopeBox");
+      box.style.bottom = "60px";
+      box.style.opacity = "1";
+    }
+
+    function openEnvelope() {
+      document.getElementById("flap").style.transform = "rotateX(180deg)";
+      const letter = document.getElementById("letter");
+      letter.style.opacity = "1";
+      letter.style.transform = "translate(-50%, -50%) scale(1)";
+      letter.style.pointerEvents = "auto";
+    }
+
+    // หัวใจลอย
+    const heartsContainer = document.getElementById("hearts");
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.textContent = "❤";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.animationDuration = 4 + Math.random() * 4 + "s";
+      heart.style.fontSize = 14 + Math.random() * 18 + "px";
+      heartsContainer.appendChild(heart);
+      setTimeout(() => heart.remove(), 8000);
+    }
+    setInterval(createHeart, 400);
+  </script>
+
+</body>
+</html>
